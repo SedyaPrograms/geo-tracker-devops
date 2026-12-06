@@ -1,2 +1,1 @@
-# geo-tracker-devops
-my way
+﻿# Geo Tracker DevOps
