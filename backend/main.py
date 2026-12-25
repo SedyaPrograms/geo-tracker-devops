@@ -1,9 +1,22 @@
-﻿from datetime import datetime, timezone
+﻿from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from typing import List, Optional
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
+from fastapi import Depends, FastAPI, status
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
-app = FastAPI(title="Geo Tracker MVP", version="0.1.0")
+from backend.database import Base, engine, get_db
+from backend.models import Location
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(title="Geo Tracker MVP", version="0.2.0", lifespan=lifespan)
 
 
 class LocationIn(BaseModel):
@@ -15,6 +28,8 @@ class LocationIn(BaseModel):
 
 
 class LocationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     device_id: str
     latitude: float
@@ -23,31 +38,27 @@ class LocationOut(BaseModel):
     recorded_at: datetime
 
 
-LOCATIONS_DB: List[LocationOut] = []
-NEXT_ID = 1
-
-
 @app.get("/health")
-def health_check():
-    return {"status": "ok", "service": "geo-tracker-api"}
+def health_check(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {"status": "ok", "service": "geo-tracker-api", "database": "connected"}
 
 
-@app.post("/api/locations", response_model=LocationOut, status_code=201)
-def create_location(payload: LocationIn):
-    global NEXT_ID
-    item = LocationOut(
-        id=NEXT_ID,
+@app.post("/api/locations", response_model=LocationOut, status_code=status.HTTP_201_CREATED)
+def create_location(payload: LocationIn, db: Session = Depends(get_db)):
+    item = Location(
         device_id=payload.device_id,
         latitude=payload.latitude,
         longitude=payload.longitude,
         accuracy=payload.accuracy,
         recorded_at=payload.recorded_at or datetime.now(timezone.utc),
     )
-    LOCATIONS_DB.append(item)
-    NEXT_ID += 1
+    db.add(item)
+    db.commit()
+    db.refresh(item)
     return item
 
 
 @app.get("/api/locations", response_model=List[LocationOut])
-def list_locations():
-    return LOCATIONS_DB
+def list_locations(db: Session = Depends(get_db)):
+    return db.query(Location).order_by(Location.id.desc()).all()
