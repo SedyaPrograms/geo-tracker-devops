@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import Depends, FastAPI, status
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -16,7 +17,15 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Geo Tracker MVP", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Geo Tracker MVP", version="0.3.0", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 class LocationIn(BaseModel):

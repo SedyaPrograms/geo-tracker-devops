@@ -1,0 +1,28 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1f6feb" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Geo Tracker MVP</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+    .row { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    input, button { padding: 0.6rem 0.9rem; font-size: 1rem; }
+    input { flex: 1; min-width: 180px; }
+    pre { background: #f4f6f8; padding: 1rem; border-radius: 8px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Geo Tracker MVP</h1>
+  <div class="row">
+    <input id="deviceId" value="windows-browser" placeholder="device_id" />
+    <button id="sendBtn" type="button">Отправить координаты</button>
+    <button id="refreshBtn" type="button">Обновить список</button>
+  </div>
+  <p id="status">Готово к отправке</p>
+  <pre id="output">[]</pre>
+  <script src="./app.js"></script>
+</body>
+</html>

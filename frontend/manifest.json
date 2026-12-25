@@ -1,0 +1,8 @@
+﻿{
+  "name": "Geo Tracker MVP",
+  "short_name": "GeoTracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f6feb"
+}
